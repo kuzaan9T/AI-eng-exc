@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Movie & Jokes Chat</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <div>
+        <h1>Movie & Jokes Chat</h1>
+        <p class="subtitle">Ask the movie database, look up any film, or get a dad joke</p>
+      </div>
+      <button id="clear" class="btn btn-secondary" type="button">Clear chat</button>
+    </header>
+
+    <div id="error" class="error-banner" role="alert" hidden>
+      <span id="error-text"></span>
+      <button id="error-close" type="button" aria-label="Close">&times;</button>
+    </div>
+
+    <main id="messages" class="messages" aria-live="polite"></main>
+
+    <div id="suggestions" class="suggestions">
+      <button type="button">Show me all sci-fi movies</button>
+      <button type="button">Find users over 25</button>
+      <button type="button">Get movies with rating above 8.5</button>
+      <button type="button">Count total movies by genre</button>
+      <button type="button">Tell me about Inception</button>
+      <button type="button">Recommend some horror movies</button>
+      <button type="button">Tell me a programming joke</button>
+      <button type="button">Find jokes about cats</button>
+    </div>
+
+    <form id="form" class="composer">
+      <input id="input" type="text" maxlength="1000" autocomplete="off" placeholder="Ask something..." aria-label="Message">
+      <button id="send" class="btn" type="submit">Send</button>
+    </form>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

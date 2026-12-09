@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Price Hunt - multi-agent product search</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="top">
+      <div class="brand">
+        <h1>Price Hunt</h1>
+        <p>A team of AI agents searches every store and sorts the prices for you.</p>
+      </div>
+      <form id="search-form" class="search">
+        <input id="q" name="q" placeholder="What are you looking for? e.g. laptop, iPhone 15, AirPods" autocomplete="off" maxlength="120" />
+        <button id="go" type="submit">Search</button>
+      </form>
+      <div class="examples">
+        Try:
+        <button type="button" data-q="laptop">laptop</button>
+        <button type="button" data-q="iPhone 15">iPhone 15</button>
+        <button type="button" data-q="AirPods Pro">AirPods Pro</button>
+        <button type="button" data-q="PS5">PS5</button>
+        <button type="button" data-q="4K monitor">4K monitor</button>
+      </div>
+    </header>
+
+    <main>
+      <section id="team" class="panel hidden">
+        <div class="panel-head">
+          <h2>Agent team</h2>
+          <span id="run-stats" class="muted"></span>
+        </div>
+        <div class="team">
+          <div class="boss" id="node-supervisor">
+            <div class="node-name">Supervisor</div>
+            <div class="node-role">decides who works next</div>
+            <div class="node-say" id="boss-say">Waiting...</div>
+          </div>
+          <div class="agents" id="agents"></div>
+        </div>
+        <details class="log" open>
+          <summary>Live activity</summary>
+          <ol id="log"></ol>
+        </details>
+      </section>
+
+      <div id="error" class="error hidden"></div>
+
+      <section id="results" class="hidden">
+        <div class="panel report">
+          <h2 id="report-title"></h2>
+          <p id="report-summary"></p>
+          <div id="picks" class="picks"></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <h2>All prices <span id="count" class="muted"></span></h2>
+          </div>
+          <div class="filters">
+            <select id="sort">
+              <option value="asc">Price: low to high</option>
+              <option value="desc">Price: high to low</option>
+              <option value="rating">Best rated</option>
+            </select>
+            <select id="store-filter"><option value="">All stores</option></select>
+            <select id="condition-filter">
+              <option value="">Any condition</option>
+              <option value="new">New</option>
+              <option value="refurbished">Refurbished</option>
+              <option value="used">Used</option>
+            </select>
+            <input id="min" type="number" min="0" placeholder="Min $" />
+            <input id="max" type="number" min="0" placeholder="Max $" />
+            <input id="text-filter" placeholder="Filter by name (e.g. MacBook)" />
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th></th><th>Product</th><th>Store</th><th>Price</th><th>Rating</th><th>Delivery</th><th></th></tr>
+              </thead>
+              <tbody id="rows"></tbody>
+            </table>
+          </div>
+          <button id="more" class="ghost hidden">Show more</button>
+        </div>
+
+        <div class="panel">
+          <h2>What every store offers</h2>
+          <div id="stores" class="stores"></div>
+        </div>
+
+        <details class="panel removed">
+          <summary>Removed by the validator <span id="removed-count" class="muted"></span></summary>
+          <ul id="removed"></ul>
+        </details>
+      </section>
+    </main>
+
+    <script src="app.js"></script>
+  </body>
+</html>

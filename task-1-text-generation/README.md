@@ -1,7 +1,5 @@
-# Task 1 – Smart Content Assistant
+# Smart Content Assistant
 
-```bash
-npm install
-cp .env.example .env   # add your OpenAI API key
-npm start
-```
+Text generation challenge. Give it a topic and it streams a blog outline, summarizes it, then you can ask follow-up questions.
+
+To run: npm install, put your key in .env (see .env.example), then npm start

@@ -3,146 +3,74 @@ import OpenAI from "openai";
 import * as readline from "node:readline/promises";
 import { stdin as input, stdout as output } from "node:process";
 
-const MODEL = process.env.OPENAI_MODEL || "gpt-4o-mini";
-
-if (!process.env.OPENAI_API_KEY) {
-  console.error("Missing OPENAI_API_KEY. Copy .env.example to .env and add your key.");
-  process.exit(1);
-}
-
 const client = new OpenAI();
 const rl = readline.createInterface({ input, output });
 const lines = rl[Symbol.asyncIterator]();
 
-// Reads one line of input. Uses the line iterator so no input is lost when
-// several lines arrive at once (e.g. piped input). Returns null on end of input.
 async function ask(prompt) {
   output.write(prompt);
   const { value, done } = await lines.next();
-  return done ? null : value;
+  return done ? null : value.trim();
 }
 
-// Bonus: temperature presets for creative vs factual content
-const MODES = {
-  1: { name: "factual", temperature: 0.2 },
-  2: { name: "balanced", temperature: 0.7 },
-  3: { name: "creative", temperature: 1.2 },
-};
-
-/**
- * Sends messages to OpenAI with streaming enabled, printing tokens as they arrive.
- * Returns the full response text.
- */
-async function streamCompletion(messages, temperature) {
-  const stream = await client.chat.completions.create({
-    model: MODEL,
+// Streams the response to the terminal and returns the full text
+async function stream(messages, temperature) {
+  const response = await client.chat.completions.create({
+    model: "gpt-4o-mini",
     messages,
     temperature,
     stream: true,
   });
 
-  let full = "";
-  for await (const chunk of stream) {
+  let text = "";
+  for await (const chunk of response) {
     const token = chunk.choices[0]?.delta?.content || "";
-    full += token;
+    text += token;
     output.write(token);
   }
   output.write("\n");
-  return full;
-}
-
-async function chooseMode() {
-  console.log("\nContent style:");
-  console.log("  1) Factual  (temperature 0.2)");
-  console.log("  2) Balanced (temperature 0.7)");
-  console.log("  3) Creative (temperature 1.2)");
-  console.log("  or type a custom temperature between 0 and 2");
-
-  while (true) {
-    const raw = await ask("Choose [1-3 or number, default 2]: ");
-    if (raw === null) return MODES[2];
-    const answer = raw.trim();
-    if (answer === "") return MODES[2];
-    if (MODES[answer]) return MODES[answer];
-
-    const custom = Number(answer);
-    if (!Number.isNaN(custom) && custom >= 0 && custom <= 2) {
-      return { name: "custom", temperature: custom };
-    }
-    console.log("Invalid choice, try again.");
-  }
+  return text;
 }
 
 async function main() {
-  console.log("=== Smart Content Assistant ===");
-
   // 1. Take user input for a topic
-  let topic = "";
-  while (!topic) {
-    const raw = await ask("\nEnter a blog post topic: ");
-    if (raw === null) {
-      console.log("\nNo topic entered. Goodbye!");
-      rl.close();
-      return;
-    }
-    topic = raw.trim();
-  }
+  const topic = await ask("Enter a topic: ");
+  if (!topic) return rl.close();
 
-  const mode = await chooseMode();
-  console.log(`\nUsing ${mode.name} mode (temperature ${mode.temperature}).`);
+  // Bonus: temperature control for creative vs factual content
+  const style = await ask("Content style - (1) factual or (2) creative: ");
+  const temperature = style === "2" ? 1.2 : 0.2;
 
   const messages = [
-    {
-      role: "system",
-      content:
-        "You are a helpful content assistant who writes clear, well-structured blog content.",
-    },
-    {
-      role: "user",
-      content: `Create a detailed blog post outline about: "${topic}". Use a title, numbered main sections, and bullet-point subsections.`,
-    },
+    { role: "user", content: `Create a blog post outline about: ${topic}` },
   ];
 
-  // 2 + 3. Generate the outline, streaming to show progress
-  console.log("\n--- Blog Post Outline ---\n");
-  const outline = await streamCompletion(messages, mode.temperature);
+  // 2 + 3. Generate a blog post outline, streaming to show progress
+  console.log("\n--- Outline ---\n");
+  const outline = await stream(messages, temperature);
   messages.push({ role: "assistant", content: outline });
 
-  // 4. Summarize the outline in 2 sentences (low temperature for accuracy)
+  // 4. Summarize the outline in 2 sentences
   console.log("\n--- Summary ---\n");
-  const summary = await streamCompletion(
-    [
-      ...messages,
-      { role: "user", content: "Summarize the outline above in exactly 2 sentences." },
-    ],
-    0.3
-  );
-  messages.push(
-    { role: "user", content: "Summarize the outline above in exactly 2 sentences." },
-    { role: "assistant", content: summary }
-  );
+  messages.push({ role: "user", content: "Summarize the outline in 2 sentences." });
+  const summary = await stream(messages, temperature);
+  messages.push({ role: "assistant", content: summary });
 
-  // 5. Answer follow-up questions with full conversation context
-  console.log('\nAsk follow-up questions about the topic (type "exit" to quit).');
+  // 5. Answer follow-up questions about the topic
   while (true) {
-    const raw = await ask("\nYou: ");
-    if (raw === null) break;
-    const question = raw.trim();
+    const question = await ask('\nFollow-up question (or "exit"): ');
+    if (question === null || question === "exit") break;
     if (!question) continue;
-    if (["exit", "quit"].includes(question.toLowerCase())) break;
 
     messages.push({ role: "user", content: question });
-    output.write("\nAssistant: ");
-    const answer = await streamCompletion(messages, mode.temperature);
+    const answer = await stream(messages, temperature);
     messages.push({ role: "assistant", content: answer });
   }
 
-  console.log("Goodbye!");
   rl.close();
 }
 
 main().catch((err) => {
-  console.error("\nError:", err.message);
+  console.error("Error:", err.message);
   rl.close();
-  process.exit(1);
 });

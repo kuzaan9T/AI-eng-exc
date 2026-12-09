@@ -1,0 +1,14 @@
+{
+  "name": "ai-content-studio",
+  "version": "1.0.0",
+  "type": "module",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js"
+  },
+  "dependencies": {
+    "archiver": "^8.0.0",
+    "dotenv": "^18.0.10",
+    "openai": "^7.72.0"
+  }
+}

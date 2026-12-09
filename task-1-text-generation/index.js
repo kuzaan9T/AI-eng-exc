@@ -12,6 +12,15 @@ if (!process.env.OPENAI_API_KEY) {
 
 const client = new OpenAI();
 const rl = readline.createInterface({ input, output });
+const lines = rl[Symbol.asyncIterator]();
+
+// Reads one line of input. Uses the line iterator so no input is lost when
+// several lines arrive at once (e.g. piped input). Returns null on end of input.
+async function ask(prompt) {
+  output.write(prompt);
+  const { value, done } = await lines.next();
+  return done ? null : value;
+}
 
 // Bonus: temperature presets for creative vs factual content
 const MODES = {
@@ -50,7 +59,9 @@ async function chooseMode() {
   console.log("  or type a custom temperature between 0 and 2");
 
   while (true) {
-    const answer = (await rl.question("Choose [1-3 or number, default 2]: ")).trim();
+    const raw = await ask("Choose [1-3 or number, default 2]: ");
+    if (raw === null) return MODES[2];
+    const answer = raw.trim();
     if (answer === "") return MODES[2];
     if (MODES[answer]) return MODES[answer];
 
@@ -68,7 +79,13 @@ async function main() {
   // 1. Take user input for a topic
   let topic = "";
   while (!topic) {
-    topic = (await rl.question("\nEnter a blog post topic: ")).trim();
+    const raw = await ask("\nEnter a blog post topic: ");
+    if (raw === null) {
+      console.log("\nNo topic entered. Goodbye!");
+      rl.close();
+      return;
+    }
+    topic = raw.trim();
   }
 
   const mode = await chooseMode();
@@ -108,7 +125,9 @@ async function main() {
   // 5. Answer follow-up questions with full conversation context
   console.log('\nAsk follow-up questions about the topic (type "exit" to quit).');
   while (true) {
-    const question = (await rl.question("\nYou: ")).trim();
+    const raw = await ask("\nYou: ");
+    if (raw === null) break;
+    const question = raw.trim();
     if (!question) continue;
     if (["exit", "quit"].includes(question.toLowerCase())) break;
 

@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI Assistant - Chat</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+</head>
+<body>
+  <div class="layout">
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-top">
+        <button id="new-chat" class="btn" type="button">+ New chat</button>
+      </div>
+      <div class="sidebar-label">Previous conversations</div>
+      <ul id="conv-list" class="conv-list"></ul>
+    </aside>
+    <div id="overlay" class="overlay"></div>
+
+    <div class="main">
+      <header class="chat-header">
+        <button id="menu" class="menu-btn" type="button" aria-label="Conversations">&#9776;</button>
+        <div class="avatar lg">AI</div>
+        <div class="titles">
+          <h1 id="chat-title">New Conversation</h1>
+          <p>Chat with AI Assistant</p>
+        </div>
+        <a class="btn btn-outline" href="/" style="text-decoration:none"><span class="back-text">Back to </span>Dashboard</a>
+      </header>
+
+      <main id="messages" class="messages">
+        <div id="messages-inner" class="messages-inner"></div>
+      </main>
+
+      <div class="composer-wrap">
+        <form id="form" class="composer">
+          <textarea id="input" rows="1" maxlength="4000" placeholder="Ask anything, or ask for an image..." aria-label="Message"></textarea>
+          <button id="send" class="btn" type="submit">Send</button>
+        </form>
+        <div class="hint">Enter to send, Shift+Enter for a new line. Try "generate an image of a cat astronaut".</div>
+      </div>
+    </div>
+  </div>
+
+  <script src="chat.js"></script>
+</body>
+</html>

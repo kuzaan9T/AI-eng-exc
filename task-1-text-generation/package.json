@@ -1,0 +1,15 @@
+{
+  "name": "smart-content-assistant",
+  "version": "1.0.0",
+  "description": "CLI content assistant: streams a blog post outline, summarizes it, and answers follow-up questions using OpenAI.",
+  "type": "module",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "dotenv": "^18.0.10",
+    "openai": "^7.72.0"
+  }
+}
